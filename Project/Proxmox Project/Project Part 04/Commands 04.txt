@@ -1,0 +1,137 @@
+Title:	ProxMox Hyperconvergence Project
+Updated:	Apr 1st 2026
+Task/Activity:	A.	Configure iDRAC and IPMI
+	B.	Install ProxMox and ProxMox Backup Server (PBS)
+	C.	Configure IP, Hostnames, and /etc/hosts
+	D.	Join all Nodes to the Cluster
+	E.	Install Ceph
+	F.	Configure Monitors/Managers
+	G.	Create Ceph OSDs (Object Storage Daemons)
+	H.	Create Ceph Storage Pool
+	I.	Deploy VMs
+	J.	Enable HA
+	K.	Test VM Migration
+	L.	Configure ProxMox Backup
+	M.	Test/Recover from Server Failure
+	N.	Test/Restore VM from ProxMox Backup
+	O.	Network/Build Documentation (Physical, Logical)
+
+In this lab, you will build a small hyperconverged environment using Proxmox and Ceph. You will begin by configuring the server management interfaces (iDRAC and IPMI), then install Proxmox on three of the nodes, and ProxMox Backup Server on the fourth one. On each node you will configure basic networking, including IP addresses, hostnames, etc. After the nodes are joined into a Proxmox cluster, you will deploy Ceph by creating OSDs (Object Storage Daemons) from local disks and build a hyperconverged storage pool that will be added to Proxmox as RBD (RADOS Block Device) storage for virtual machines.
+Once the cluster and storage are working, you will deploy a VM, enable high availability, and test live migration between nodes. To protect the environment, you will configure ProxMox Backup Server (PBS, on the SuperMicro system) and configure your ProxMox VM to backup to the PBS. The lab concludes by simulating a server failure and restoring a virtual machine from backup to verify both failover and recovery.
+
+
+A.	Configure iDRAC and IPMI
+iDRAC and IPMI are technologies used for out-of-band server management, which means you can manage a server even when the operating system/machine is powered off (as long as the server is at least plugged in and has IP/Internet connectivity).
+	1.	Configure the iDRAC controllers on the Dell R630 servers to utilize the IP Addresses specified in the IP Address Management/Inventory (IPAM) document.
+	2.	Configure the IPMI controller on the SuperMicro server to utilize the IP Addresses specified in the IP Address Management (IPAM) document.
+
+
+B.	Install ProxMox and ProxMox Backup Server (PBS)
+	1.	Using iDRAC (note: set Virtual console plug-in type to HTML), install ProxMox 9.1.1 (local/classroom download link) onto the Dell R630 servers. 
+		a.	Install ProxMox onto the /dev/sda SSD. The /dev/sdb SSD will be used later for the Ceph OSD.
+		b.	Utilize the IP Address Management (IPAM) document to assign the IP Addresses to each ProxMox server.
+	2.	IPMI on the SuperMicro is temperamental with regards to mounting an ISO remotely, so we will install the ProxMox Backup Server (PBS) onto the SuperMicro server using a provided USB Flash drive. 
+		a.	Utilize both SSD drives to install PBS onto a ZFS RAID 1 volume
+		b.	Utilize the IP Address Management (IPAM) document to assign the IP Address to the ProxMox Backup Server.
+
+
+C.	Configure IP, Hostnames, and /etc/hosts
+	1.	Verify all hostnames and IP addresses are configured on each system as specified in the IP Address Management (IPAM) document 
+	2.	Edit and populate all IP addresses, canonical hostnames, and hostname aliases entries for your POD in the /etc/hosts file on each system (you don’t need to include iDRAC or IPMI entries). Here is a sample entry:
+	127.0.0.1    localhost
+	10.10.9.27    nsr4p2n2a.class.local    nsr4p2n2a
+	10.10.9.29    nsr4p2n2b.class.local    nsr4p2n2b
+	10.10.9.31    nsr4p2n2c.class.local    nsr4p2n2c
+	10.10.9.33    nsr4p2n2d.class.local    nsr4p2n2d
+	3.	You will need internet access to pull down ceph later, so configure a DNS entry in your /etc/resolv.conf. You can set 8.8.8.8 (or your preferred DNS server).
+
+
+D.	Join all Nodes to the Cluster
+	1.	Using your “A” node, create a cluster called “classcluster” using the pvecm command
+pvecm create classcluster
+pvecm status
+	2.	Now you can join the other two nodes (B and C) to the cluster. Run this command on both Node B and Node C.
+pvecm add 10.10.9.x   <-- IP Address of Node A
+
+
+E.	Install Ceph
+	1.	Open the ProxMox Web UI on Node A (or, technically you could do this on any node since they are now joined to a cluster) https://10.10.9.x:8006
+	2.	Navigate to Datacenter --> Ceph --> Install Ceph
+		a.	Set the Repository to “No-Subscription”
+		b.	Configuration TAB: Pick the IP block that matches that node’s vmbr0 IP/CIDR for both fields (Cluster Network can be the same as Public Network, this is just a lab, not production).
+	3.	On Node B: Ceph --> Install Ceph
+		a.	Set the Repository to “No-Subscription”
+		b.	Note: You won't have to run the Configuration again
+	4.	On Node C: Ceph --> Install Ceph
+		a.	Set the Repository to “No-Subscription”
+		b.	Note: You won't have to run the Configuration again
+Note: You will see HEALTH_WARN because we have not created any OSD disks yet.
+
+
+F.	Configure Monitors/Managers
+	1.	On Node B: Ceph --> Monitor
+		a.	Under Monitor, click Create, then add Node B and Node C. The status should be in "running" status after being added.
+		b.	Under Manager, click Create, then add Node B and Node C. The status should be in "standby" status after being added.
+
+
+G.	Create Ceph OSDs (Object Storage Daemons)
+	1.	Navigate to: Datacenter--> Node A --> Ceph --> OSD --> Create: OSD
+		a.	Create OSDs on all three nodes. Your disk should be /dev/sdb (leave the DB Disk and DB size alone/default).
+		b.	After creating all three OSDs, Reload (refresh) the screen to verify all three were created.
+
+
+H.	Create Ceph Storage Pool
+	1.	Navigate to: Datacenter --> Node A --> Ceph --> Pools
+	2.	Create a pool:
+		a.	Name: rbd
+		b.	Size: 3
+		c.	PG Autoscaler Mode: on
+		d.	Add as Storage: Checked
+Note: RBD is RADOS Block Device (high-performance block storage). You only have to do this on Node A, it will replicate to the other ProxMox servers (Node B and Node C).
+	3.	Now verify your Ceph health, and benchmark your rbd pool by entering the following commands:
+ceph -s
+rados bench -p rbd 7 write  (speed should be around 100MB/s)
+
+
+I.	Deploy VM
+	1.	Create a bash shell script on your Node A ProxMox server and execute it using the following shell script: 
+Deploy-AlmaLinux-with-Kickstart-to-test-ProxMox_rev2.txt  <--Default creds will be user/student
+The script will download a custom AlmaLinux ISO (with embedded kickstart script) and deploy a test VM on your Node A system. You can copy/paste the script into a script file via the Bash shell on your ProxMox server, then run it (note this script is a little experimental).
+
+
+J.	Enable HA
+	1.	In order to enable HA on a VM, it must not have any locally connected media. Before continuing, power off your newly installed AlmaLinux server and remove the CD-ROM.
+	2.	Add your AlmaLinux VM to High Availability using the ha-manager command(s):
+ha-manager add vm:9001
+ha-manager status
+qm start 9001
+ha-manager status
+
+
+K.	Test VM Migration
+	1.	qm migrate 9001 “Node B”
+
+
+L.	Configure ProxMox Backup
+	1.	Deploy ProxMox Backup Server to your SuperMicro Server (PBS Local Download Link)
+	2.	The SuperMicro Server has two SATA SSD drives. During the installation, configure the target drive for zfs (RAID1) using both /dev/sda and /dev/sdb drives.
+	3.	Configure a Datastore on the PBS server:
+		a.	ProxMox Backup Server --> Datastore --> Add Datastore
+		i.	Note: You can just create a local directory in the root (/) called “backup”
+		ii.	Don’t forget to click/review Show Fingerprint (on the dashboard, you’ll need it for the next step)
+	4.	Add your PBS server as a Backup Node for the Datacenter
+		a.	Datacenter --> Storage --> Add --> Proxmox Backup Server
+		b.	Configure/Backup your AlmaLinux server (VM ID 9001)
+
+
+M.	Test/Recover from Server Failure
+	1.	Simulate a proxmox server/node failure by connecting to your ProxMox server (via iDRAC), and issuing a shutdown/poweroff of the physical server.
+
+
+N.	Test/Restore VM from ProxMox Backup
+	1.	Select your AlmaLinux server (VM ID 9001) and remove/destroy it.
+	2.	Navigate to your PBS and restore the VM.
+
+
+O.	Network/Build Documentation (Physical, Logical)
+	1.	Use draw.io to create a physical and logical diagram of your ProxMox Hyperconvergence system.

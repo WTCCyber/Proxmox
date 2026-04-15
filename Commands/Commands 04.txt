@@ -1,0 +1,48 @@
+# ===== Part 1: Cluster Creation =====
+# Remove NFS storages from S2 and S3 (as requested pre-check)
+for NODE in 192.168.100.112 192.168.100.113; do
+  ssh root@$NODE "pvesm remove NFS-ISOs >/dev/null 2>&1 || true; pvesm remove NFS-VMs >/dev/null 2>&1 || true"
+done
+
+# Ensure cluster-ring name resolution on all nodes (ring0 over 10.0.200.x)
+for NODE in 192.168.100.111 192.168.100.112 192.168.100.113; do
+  ssh root@$NODE "grep -q '10.0.200.11 server1' /etc/hosts || printf '\n10.0.200.11 server1\n10.0.200.12 server2\n10.0.200.13 server3\n' >>/etc/hosts"
+done
+
+# Create cluster on Server1
+ssh root@192.168.100.111 "pvecm create bmensing-Cluster1"
+
+# Join Server2 and Server3 to the cluster (peer is Server1 on mgmt IP)
+ssh root@192.168.100.112 "pvecm add 192.168.100.111"
+ssh root@192.168.100.113 "pvecm add 192.168.100.111"
+
+# Verify cluster
+ssh root@192.168.100.111 "pvecm status"
+
+# ===== Part 2: Offline (Cold) Migration =====
+# Example VM ID from earlier labs (adjust if needed)
+VMID=106
+
+# Migrate VM from S2 -> S3 (offline)
+ssh root@192.168.100.112 "qm stop $VMID || true; qm migrate $VMID server3 --online 0 --with-local-disks 1"
+ssh root@192.168.100.113 "qm start $VMID"
+
+# ===== Part 3: Live (Online) Migration =====
+# Live migrate VM from S3 -> S2
+ssh root@192.168.100.113 "qm migrate $VMID server2 --online 1"
+
+# ===== Part 4: High Availability (HA) =====
+# Create HA group with preference order
+ssh root@192.168.100.111 "ha-manager group add bmensing-HA-Group1 --nodes server3,server2,server1"
+
+# Add VM to HA with default restart/relocate limits
+ssh root@192.168.100.111 "ha-manager add vm:$VMID --group bmensing-HA-Group1 --state started --max_restart 3 --max_relocate 1"
+
+# Check HA status
+ssh root@192.168.100.111 "ha-manager status"
+
+# Simulate host failure of preferred node (Server3)
+ssh root@192.168.100.113 "poweroff"
+
+# Monitor HA recovery
+ssh root@192.168.100.111 "watch -n 2 'ha-manager status; echo; pvecm status'"

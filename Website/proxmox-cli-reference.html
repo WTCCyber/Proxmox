@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" type="text/css" href="css/main.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proxmox VE — Command Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR NAV -->
+<nav id="sidebar">
+  <div class="nav-logo">
+    <span class="badge">PVE 8.4</span>
+    <h1>Proxmox VE<br>Command Reference</h1>
+    <p>$ CLI documentation</p>
+  </div>
+  <div class="nav-search">
+    <input type="text" id="search-input" placeholder="Search commands..." autocomplete="off">
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-link active" href="#" data-section="home" onclick="showSection('home'); return false;"><span class="dot"></span>Home</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Virtual Machines</div>
+    <a class="nav-link" href="#" data-section="qm" onclick="showSection('qm'); return false;"><span class="dot"></span>qm — VM manager</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Containers</div>
+    <a class="nav-link" href="#" data-section="pct" onclick="showSection('pct'); return false;"><span class="dot"></span>pct — Container toolkit</a>
+    <a class="nav-link" href="#" data-section="pveam" onclick="showSection('pveam'); return false;"><span class="dot"></span>pveam — Appliance mgr</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Storage</div>
+    <a class="nav-link" href="#" data-section="pvesm" onclick="showSection('pvesm'); return false;"><span class="dot"></span>pvesm — Storage manager</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Cluster</div>
+    <a class="nav-link" href="#" data-section="pvecm" onclick="showSection('pvecm'); return false;"><span class="dot"></span>pvecm — Cluster manager</a>
+    <a class="nav-link" href="#" data-section="pveceph" onclick="showSection('pveceph'); return false;"><span class="dot"></span>pveceph — Ceph</a>
+    <a class="nav-link" href="#" data-section="pvesr" onclick="showSection('pvesr'); return false;"><span class="dot"></span>pvesr — Replication</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Users & Access</div>
+    <a class="nav-link" href="#" data-section="pveum" onclick="showSection('pveum'); return false;"><span class="dot"></span>pveum — User manager</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Node & System</div>
+    <a class="nav-link" href="#" data-section="pvenode" onclick="showSection('pvenode'); return false;"><span class="dot"></span>pvenode — Node mgmt</a>
+    <a class="nav-link" href="#" data-section="vzdump" onclick="showSection('vzdump'); return false;"><span class="dot"></span>vzdump — Backup</a>
+    <a class="nav-link" href="#" data-section="ha" onclick="showSection('ha'); return false;"><span class="dot"></span>ha-manager — HA</a>
+    <a class="nav-link" href="#" data-section="pvesh" onclick="showSection('pvesh'); return false;"><span class="dot"></span>pvesh — API shell</a>
+    <a class="nav-link" href="#" data-section="zfs" onclick="showSection('zfs'); return false;"><span class="dot"></span>ZFS administration</a>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main>
+
+<!-- HOME / OVERVIEW -->
+<div class="section active" id="section-home">
+  <div class="page-header">
+    <div class="eyebrow">Proxmox VE 8.4 — Release April 2025</div>
+    <h2>Command Line Reference</h2>
+    <p>Complete reference for Proxmox VE CLI tools. All commands, flags, and usage examples drawn from the official PVE 8.4 Administration Guide.</p>
+  </div>
+
+  <div class="quick-grid">
+    <div class="quick-card" onclick="showSection('qm')">
+      <div class="quick-card-icon" style="background: rgba(246,130,102,0.1);">⚡<h3>qm</h3></div>
+      
+      <p>Create, manage, start, stop, snapshot, migrate, and configure QEMU/KVM virtual machines.</p>
+      <div class="count">20+ commands</div>
+    </div>
+    <div class="quick-card" onclick="showSection('pct')">
+      <div class="quick-card-icon" style="background: rgba(86,211,100,0.1);">📦</div>
+      <h3>pct</h3>
+      <p>Manage LXC containers — create, start, stop, clone, backup, snapshot, and configure.</p>
+      <div class="count">20+ commands</div>
+    </div>
+    <div class="quick-card" onclick="showSection('pvesm')">
+      <div class="quick-card-icon" style="background: rgba(210,168,255,0.1);">💾</div>
+      <h3>pvesm</h3>
+      <p>Add, remove, configure, and query storage pools and volume management.</p>
+      <div class="count">15+ commands</div>
+    </div>
+    <div class="quick-card" onclick="showSection('pvecm')">
+      <div class="quick-card-icon" style="background: rgba(255,166,87,0.1);">🌐</div>
+      <h3>pvecm</h3>
+      <p>Create clusters, add/remove nodes, manage corosync and QDevice configuration.</p>
+      <div class="count">12+ commands</div>
+    </div>
+    <div class="quick-card" onclick="showSection('pveum')">
+      <div class="quick-card-icon" style="background: rgba(121,192,255,0.1);">👤</div>
+      <h3>pveum</h3>
+      <p>Manage users, groups, roles, realms, API tokens, and access control lists.</p>
+      <div class="count">18+ commands</div>
+    </div>
+    <div class="quick-card" onclick="showSection('vzdump')">
+      <div class="quick-card-icon" style="background: rgba(246,130,102,0.1);">🗃</div>
+      <h3>vzdump</h3>
+      <p>Full backup utility for VMs and containers with flexible retention policies.</p>
+      <div class="count">8+ flags</div>
+    </div>
+    <div class="quick-card" onclick="showSection('pveceph')">
+      <div class="quick-card-icon" style="background: rgba(255,149,0,0.1);">⬡</div>
+      <h3>pveceph</h3>
+      <p>Install, configure and manage Ceph distributed storage clusters on PVE nodes.</p>
+      <div class="count">15+ commands</div>
+    </div>
+    <div class="quick-card" onclick="showSection('ha')">
+      <div class="quick-card-icon" style="background: rgba(86,211,100,0.1);">🛡</div>
+      <h3>ha-manager</h3>
+      <p>Configure high availability resources, groups, and cluster resource scheduling.</p>
+      <div class="count">10+ commands</div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Essential one-liners — getting started</div>
+    <div class="code-block">
+      <div class="code-block-header"><span>shell</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="prompt"># </span><span class="comment">Check cluster status</span>
+pvecm status
+
+<span class="prompt"># </span><span class="comment">List all VMs</span>
+qm list
+
+<span class="prompt"># </span><span class="comment">List all containers</span>
+pct list
+
+<span class="prompt"># </span><span class="comment">List storage pools</span>
+pvesm status
+
+<span class="prompt"># </span><span class="comment">List users</span>
+pveum user list
+
+<span class="prompt"># </span><span class="comment">Check Ceph status</span>
+pveceph status
+
+<span class="prompt"># </span><span class="comment">Show HA resource states</span>
+ha-manager status
+
+<span class="prompt"># </span><span class="comment">Run API shell query</span>
+pvesh get /nodes</pre>
+    </div>
+  </div>
+</div>
+
+<!-- QM SECTION -->
+<div class="section" id="section-qm">
+  <div class="page-header">
+    <div class="eyebrow">Virtual Machines</div>
+    <h2>qm — QEMU/KVM Manager</h2>
+    <p>Manage virtual machines: creation, deletion, lifecycle, snapshots, clones, migration, disk operations, cloud-init, and more.</p>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Lifecycle</div>
+
+    <div class="cmd-card" id="cmd-qm-create">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">qm create</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Create or restore a virtual machine.</div>
+          <div class="cmd-tags"><span class="tag tag-vm">VM</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Create VM 100 with 2GB RAM, 32GB disk, network on vmbr0
+qm create <span class="val">100</span> <span class="flag">--name</span> myvm <span class="flag">--memory</span> <span class="val">2048</span> <span class="flag">--cores</span> <span class="val">2</span> \
+  <span class="flag">--net0</span> virtio,bridge=vmbr0 \
+  <span class="flag">--scsi0</span> local-lvm:32 \
+  <span class="flag">--ostype</span> l26 <span class="flag">--scsihw</span> virtio-scsi-pci
+
+<span class="prompt"># </span>Create VM from backup archive
+qm create <span class="val">101</span> <span class="flag">--archive</span> /mnt/backup/vzdump-qemu-100.vma \
+  <span class="flag">--storage</span> local-lvm
+
+<span class="prompt"># </span>Create VM with UEFI/OVMF and EFI disk
+qm create <span class="val">102</span> <span class="flag">--bios</span> ovmf \
+  <span class="flag">--efidisk0</span> local-lvm:1,efitype=4m,pre-enrolled-keys=1 \
+  <span class="flag">--machine</span> q35</pre>
+        </div>
+        <div class="params-title">Key Options</div>
+        <table class="params-table">
+          <tr><th>Flag</th><th>Type</th><th>Required</th><th>Description</th></tr>
+          <tr><td class="param-name">&lt;vmid&gt;</td><td class="param-type">int</td><td><span class="param-req req-yes">yes</span></td><td class="param-desc">Unique VM ID (100–999999999)</td></tr>
+          <tr><td class="param-name">--name</td><td class="param-type">string</td><td><span class="param-req req-no">opt</span></td><td class="param-desc">Human-readable VM name</td></tr>
+          <tr><td class="param-name">--memory</td><td class="param-type">int MiB</td><td><span class="param-req req-no">opt</span></td><td class="param-desc">RAM allocation in MiB (default 512)</td></tr>
+          <tr><td class="param-name">--cores</td><td class="param-type">int</td><td><span class="param-req req-no">opt</span></td><td class="param-desc">vCPU cores per socket (default 1)</td></tr>
+          <tr><td class="param-name">--sockets</td><td class="param-type">int</td><td><span class="param-req req-no">opt</span></td><td class="param-desc">Number of CPU sockets (default 1)</td></tr>
+          <tr><td class="param-name">--net0</td><td class="param-type">string</td><td><span class="param-req req-no">opt</span></td><td class="param-desc">Network device config e.g. <code>virtio,bridge=vmbr0</code></td></tr>
+          <tr><td class="param-name">--scsi0</td><td class="param-type">string</td><td><span class="param-req req-no">opt</span></td><td class="param-desc">Disk: <code>storage:size_GB</code></td></tr>
+          <tr><td class="param-name">--ostype</td><td class="param-type">enum</td><td><span class="param-req req-no">opt</span></td><td class="param-desc"><code>l26</code> Linux, <code>win10</code>, <code>win11</code>, <code>other</code></td></tr>
+          <tr><td class="param-name">--bios</td><td class="param-type">enum</td><td><span class="param-req req-no">opt</span></td><td class="param-desc"><code>seabios</code> (default) or <code>ovmf</code></td></tr>
+          <tr><td class="param-name">--start</td><td class="param-type">bool</td><td><span class="param-req req-no">opt</span></td><td class="param-desc">Start VM immediately after creation</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">qm start / stop / shutdown / reset / reboot</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Control VM power state.</div>
+          <div class="cmd-tags"><span class="tag tag-vm">VM</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Start VM
+qm start <span class="val">100</span>
+
+<span class="prompt"># </span>Graceful shutdown via ACPI (sends signal, waits)
+qm shutdown <span class="val">100</span>
+
+<span class="prompt"># </span>Shutdown with 60s timeout, then force stop
+qm shutdown <span class="val">100</span> <span class="flag">--timeout</span> <span class="val">60</span> <span class="flag">--forceStop</span> 1
+
+<span class="prompt"># </span>Hard stop (like pulling the power plug)
+qm stop <span class="val">100</span>
+
+<span class="prompt"># </span>Reset (hard reboot)
+qm reset <span class="val">100</span>
+
+<span class="prompt"># </span>Graceful reboot (applies pending changes)
+qm reboot <span class="val">100</span>
+
+<span class="prompt"># </span>Wait until VM is stopped (blocks)
+qm shutdown <span class="val">100</span> &amp;&amp; qm wait <span class="val">100</span>
+
+<span class="prompt"># </span>Suspend VM to disk (hibernate)
+qm suspend <span class="val">100</span> <span class="flag">--todisk</span> 1</pre>
+        </div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">⚠</span>
+          <span><code>qm stop</code> is equivalent to a hard power cut — data loss possible. Always prefer <code>qm shutdown</code> first.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">qm set</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Modify VM configuration options (hot-plug or pending).</div>
+          <div class="cmd-tags"><span class="tag tag-vm">VM</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Change VM name and description
+qm set <span class="val">100</span> <span class="flag">--name</span> web-server <span class="flag">--description</span> "Production web"
+
+<span class="prompt"># </span>Add a network interface
+qm set <span class="val">100</span> <span class="flag">--net1</span> virtio,bridge=vmbr1
+
+<span class="prompt"># </span>Enable onboot start
+qm set <span class="val">100</span> <span class="flag">--onboot</span> 1
+
+<span class="prompt"># </span>Set boot order
+qm set <span class="val">100</span> <span class="flag">--boot</span> order=scsi0;net0
+
+<span class="prompt"># </span>Enable QEMU guest agent
+qm set <span class="val">100</span> <span class="flag">--agent</span> enabled=1
+
+<span class="prompt"># </span>Set CPU type to host passthrough
+qm set <span class="val">100</span> <span class="flag">--cpu</span> host
+
+<span class="prompt"># </span>Add USB passthrough device by vendor:product
+qm set <span class="val">100</span> <span class="flag">--usb0</span> host=1234:abcd
+
+<span class="prompt"># </span>Remove a network interface
+qm set <span class="val">100</span> <span class="flag">--delete</span> net1
+
+<span class="prompt"># </span>Set startup order and delay
+qm set <span class="val">100</span> <span class="flag">--startup</span> order=1,up=30</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">qm destroy</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Permanently delete a VM and all owned volumes.</div>
+          <div class="cmd-tags"><span class="tag tag-vm">VM</span><span class="tag tag-danger">destructive</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Destroy VM 100 (also removes ACLs and firewall config)
+qm destroy <span class="val">100</span>
+
+<span class="prompt"># </span>Also remove from backup/replication/HA configs
+qm destroy <span class="val">100</span> <span class="flag">--purge</span> 1
+
+<span class="prompt"># </span>Destroy + remove any orphan disks with matching VMID on all storages
+qm destroy <span class="val">100</span> <span class="flag">--destroy-unreferenced-disks</span> 1</pre>
+        </div>
+        <div class="alert alert-danger">
+          <span class="alert-icon">✕</span>
+          <span>This operation is <strong>irreversible</strong>. All VM disk images owned by this VMID will be deleted permanently.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Snapshots & Clones</div>
+
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">qm snapshot / rollback / delsnapshot</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Take, restore from, and delete VM snapshots.</div>
+          <div class="cmd-tags"><span class="tag tag-vm">VM</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Take a snapshot including VM RAM state
+qm snapshot <span class="val">100</span> snap-before-upgrade <span class="flag">--vmstate</span> 1 \
+  <span class="flag">--description</span> "Before kernel upgrade"
+
+<span class="prompt"># </span>List all snapshots
+qm listsnapshot <span class="val">100</span>
+
+<span class="prompt"># </span>Rollback to snapshot (VM must be stopped first)
+qm rollback <span class="val">100</span> snap-before-upgrade
+
+<span class="prompt"># </span>Rollback and immediately start VM
+qm rollback <span class="val">100</span> snap-before-upgrade <span class="flag">--start</span> 1
+
+<span class="prompt"># </span>Delete a snapshot
+qm delsnapshot <span class="val">100</span> snap-before-upgrade</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">qm clone</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Create a linked or full clone of a VM.</div>
+          <div class="cmd-tags"><span class="tag tag-vm">VM</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Linked clone (fast, shares base image — requires template)
+qm clone <span class="val">9000</span> <span class="val">101</span> <span class="flag">--name</span> webserver-01
+
+<span class="prompt"># </span>Full clone (independent copy)
+qm clone <span class="val">9000</span> <span class="val">102</span> <span class="flag">--name</span> webserver-02 <span class="flag">--full</span> 1 \
+  <span class="flag">--storage</span> local-lvm
+
+<span class="prompt"># </span>Clone to a specific node (shared storage required)
+qm clone <span class="val">100</span> <span class="val">200</span> <span class="flag">--target</span> pve2
+
+<span class="prompt"># </span>Convert VM into a template (prerequisite for linked clones)
+qm template <span class="val">9000</span></pre>
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ</span>
+          <span>Convert a VM to template first with <code>qm template &lt;vmid&gt;</code> before creating linked clones. Templates are read-only.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Disk Operations</div>
+
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">qm disk resize / move / import</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Resize disks, move disks between storages, or import external images.</div>
+          <div class="cmd-tags"><span class="tag tag-vm">VM</span><span class="tag tag-storage">storage</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Grow a disk by 10G (relative with +)
+qm disk resize <span class="val">100</span> scsi0 <span class="val">+10G</span>
+
+<span class="prompt"># </span>Set disk to exact size of 50G
+qm disk resize <span class="val">100</span> scsi0 <span class="val">50G</span>
+
+<span class="prompt"># </span>Move disk to different storage (delete source after)
+qm disk move <span class="val">100</span> scsi0 ceph-pool <span class="flag">--delete</span> 1
+
+<span class="prompt"># </span>Import external qcow2 image as unused disk
+qm disk import <span class="val">100</span> /tmp/disk.qcow2 local-lvm
+
+<span class="prompt"># </span>Import OVF/OVA (full VM import)
+qm importovf <span class="val">200</span> /tmp/vm.ovf local-lvm
+
+<span class="prompt"># </span>Unlink (detach without delete) a disk
+qm disk unlink <span class="val">100</span> <span class="flag">--idlist</span> scsi1
+
+<span class="prompt"># </span>Rescan all storages to fix disk sizes
+qm disk rescan</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Migration & Console</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">qm migrate / monitor / terminal</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Migrate VM to another node or access console/monitor.</div>
+          <div class="cmd-tags"><span class="tag tag-vm">VM</span><span class="tag tag-cluster">cluster</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Live (online) migrate VM to node pve2
+qm migrate <span class="val">100</span> pve2 <span class="flag">--online</span> 1
+
+<span class="prompt"># </span>Migrate with bandwidth limit (100 MB/s) over specific network
+qm migrate <span class="val">100</span> pve2 <span class="flag">--online</span> 1 \
+  <span class="flag">--bwlimit</span> <span class="val">102400</span> \
+  <span class="flag">--migration_network</span> 10.1.2.0/24
+
+<span class="prompt"># </span>Migrate including local disks
+qm migrate <span class="val">100</span> pve2 <span class="flag">--with-local-disks</span> 1
+
+<span class="prompt"># </span>Open QEMU monitor (interactive)
+qm monitor <span class="val">100</span>
+
+<span class="prompt"># </span>Open serial terminal console
+qm terminal <span class="val">100</span>
+
+<span class="prompt"># </span>Show current status
+qm status <span class="val">100</span>
+
+<span class="prompt"># </span>Show generated QEMU commandline
+qm showcmd <span class="val">100</span> <span class="flag">--pretty</span> 1</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Cloud-Init</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">qm cloudinit / set (cloud-init options)</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Configure Cloud-Init for automated guest provisioning.</div>
+          <div class="cmd-tags"><span class="tag tag-vm">VM</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Set up a Cloud-Init template from Ubuntu image
+wget https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
+
+qm create <span class="val">9000</span> <span class="flag">--memory</span> 2048 <span class="flag">--net0</span> virtio,bridge=vmbr0 \
+  <span class="flag">--scsihw</span> virtio-scsi-pci
+
+qm set <span class="val">9000</span> <span class="flag">--scsi0</span> local-lvm:0,import-from=/path/to/noble-server-cloudimg-amd64.img
+qm set <span class="val">9000</span> <span class="flag">--ide2</span> local-lvm:cloudinit
+qm set <span class="val">9000</span> <span class="flag">--boot</span> order=scsi0
+qm set <span class="val">9000</span> <span class="flag">--serial0</span> socket <span class="flag">--vga</span> serial0
+qm template <span class="val">9000</span>
+
+<span class="prompt"># </span>Clone the template and set network/SSH
+qm clone <span class="val">9000</span> <span class="val">123</span> <span class="flag">--name</span> myserver
+qm set <span class="val">123</span> <span class="flag">--sshkey</span> ~/.ssh/id_rsa.pub
+qm set <span class="val">123</span> <span class="flag">--ipconfig0</span> ip=10.0.10.123/24,gw=10.0.10.1
+qm set <span class="val">123</span> <span class="flag">--nameserver</span> 1.1.1.1 <span class="flag">--searchdomain</span> local
+
+<span class="prompt"># </span>Regenerate cloud-init drive after changes
+qm cloudinit update <span class="val">123</span>
+
+<span class="prompt"># </span>Dump current cloud-init user config
+qm cloudinit dump <span class="val">123</span> user</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PCT SECTION -->
+<div class="section" id="section-pct">
+  <div class="page-header">
+    <div class="eyebrow">Linux Containers</div>
+    <h2>pct — Proxmox Container Toolkit</h2>
+    <p>Create, manage, and configure LXC containers. pct integrates tightly with Proxmox VE storage, networking, and HA features.</p>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Create & Destroy</div>
+
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pct create / restore</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Create a container from a template or restore from backup.</div>
+          <div class="cmd-tags"><span class="tag tag-ct">CT</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Create CT 100 from Debian template
+pct create <span class="val">100</span> local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst \
+  <span class="flag">--hostname</span> mycontainer \
+  <span class="flag">--memory</span> <span class="val">512</span> \
+  <span class="flag">--swap</span> <span class="val">512</span> \
+  <span class="flag">--rootfs</span> local-lvm:8 \
+  <span class="flag">--net0</span> name=eth0,bridge=vmbr0,ip=dhcp \
+  <span class="flag">--password</span> secretpass \
+  <span class="flag">--unprivileged</span> 1 \
+  <span class="flag">--start</span> 1
+
+<span class="prompt"># </span>Create with static IP, SSH key, and storage pool
+pct create <span class="val">101</span> local:vztmpl/ubuntu-24.04-standard_24.04-2_amd64.tar.zst \
+  <span class="flag">--hostname</span> prod-ct \
+  <span class="flag">--memory</span> <span class="val">2048</span> --cores <span class="val">2</span> \
+  <span class="flag">--rootfs</span> ceph-pool:16 \
+  <span class="flag">--net0</span> name=eth0,bridge=vmbr0,ip=10.0.1.50/24,gw=10.0.1.1 \
+  <span class="flag">--ssh-public-keys</span> ~/.ssh/id_rsa.pub \
+  <span class="flag">--pool</span> production
+
+<span class="prompt"># </span>Restore from vzdump backup
+pct restore <span class="val">200</span> /var/lib/vz/dump/vzdump-lxc-100-2025.tar.zst \
+  <span class="flag">--storage</span> local-lvm</pre>
+        </div>
+        <div class="params-title">Key Options</div>
+        <table class="params-table">
+          <tr><th>Flag</th><th>Description</th></tr>
+          <tr><td class="param-name">--unprivileged</td><td class="param-desc">Run as unprivileged (recommended, maps uid 0 to host unprivileged user)</td></tr>
+          <tr><td class="param-name">--features</td><td class="param-desc">Advanced features: <code>nesting=1</code> (Docker inside CT), <code>fuse=1</code>, <code>keyctl=1</code></td></tr>
+          <tr><td class="param-name">--mp0</td><td class="param-desc">Additional mount point: <code>local-lvm:10,mp=/data</code></td></tr>
+          <tr><td class="param-name">--timezone</td><td class="param-desc">Set timezone: <code>host</code> or <code>America/New_York</code></td></tr>
+          <tr><td class="param-name">--onboot</td><td class="param-desc">Start at host boot: <code>1</code></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pct destroy</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Remove a container and all its data.</div>
+          <div class="cmd-tags"><span class="tag tag-ct">CT</span><span class="tag tag-danger">destructive</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Destroy container 100
+pct destroy <span class="val">100</span>
+
+<span class="prompt"># </span>Force destroy even if running
+pct destroy <span class="val">100</span> <span class="flag">--force</span> 1
+
+<span class="prompt"># </span>Also remove from backup/HA/replication configs
+pct destroy <span class="val">100</span> <span class="flag">--purge</span> 1</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Lifecycle & Console</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pct start / stop / shutdown / reboot</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Start, stop, and reboot containers.</div>
+          <div class="cmd-tags"><span class="tag tag-ct">CT</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Start container
+pct start <span class="val">100</span>
+
+<span class="prompt"># </span>Graceful shutdown
+pct shutdown <span class="val">100</span>
+
+<span class="prompt"># </span>Shutdown with timeout then force
+pct shutdown <span class="val">100</span> <span class="flag">--timeout</span> 30 <span class="flag">--forceStop</span> 1
+
+<span class="prompt"># </span>Hard stop
+pct stop <span class="val">100</span>
+
+<span class="prompt"># </span>Reboot (applies pending changes)
+pct reboot <span class="val">100</span>
+
+<span class="prompt"># </span>Attach console (login prompt)
+pct console <span class="val">100</span>
+
+<span class="prompt"># </span>Enter container namespace as root (no login)
+pct enter <span class="val">100</span>
+
+<span class="prompt"># </span>Execute command inside container
+pct exec <span class="val">100</span> -- apt-get update
+
+<span class="prompt"># </span>Show CT status
+pct status <span class="val">100</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Configuration, File Transfer & Snapshots</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pct set / config / snapshot / clone</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Configure, snapshot, and clone containers.</div>
+          <div class="cmd-tags"><span class="tag tag-ct">CT</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Show current config
+pct config <span class="val">100</span>
+
+<span class="prompt"># </span>Change memory and cores
+pct set <span class="val">100</span> <span class="flag">--memory</span> <span class="val">1024</span> <span class="flag">--cores</span> 2
+
+<span class="prompt"># </span>Add bind mount from host
+pct set <span class="val">100</span> <span class="flag">--mp0</span> /mnt/bindmounts/shared,mp=/shared
+
+<span class="prompt"># </span>Enable nesting (for Docker inside CT)
+pct set <span class="val">100</span> <span class="flag">--features</span> nesting=1
+
+<span class="prompt"># </span>Take a snapshot
+pct snapshot <span class="val">100</span> snap1 <span class="flag">--description</span> "Before changes"
+
+<span class="prompt"># </span>List snapshots
+pct listsnapshot <span class="val">100</span>
+
+<span class="prompt"># </span>Rollback to snapshot
+pct rollback <span class="val">100</span> snap1
+
+<span class="prompt"># </span>Delete a snapshot
+pct delsnapshot <span class="val">100</span> snap1
+
+<span class="prompt"># </span>Clone container 100 to 101
+pct clone <span class="val">100</span> <span class="val">101</span> <span class="flag">--hostname</span> clone-ct <span class="flag">--full</span> 1
+
+<span class="prompt"># </span>Push file into container
+pct push <span class="val">100</span> /tmp/localfile.conf /etc/app/config.conf
+
+<span class="prompt"># </span>Pull file from container
+pct pull <span class="val">100</span> /var/log/app.log /tmp/app.log
+
+<span class="prompt"># </span>Resize root disk
+pct resize <span class="val">100</span> rootfs <span class="val">+10G</span>
+
+<span class="prompt"># </span>Migrate container to another node
+pct migrate <span class="val">100</span> pve2 <span class="flag">--restart</span> 1</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PVEAM SECTION -->
+<div class="section" id="section-pveam">
+  <div class="page-header">
+    <div class="eyebrow">Containers</div>
+    <h2>pveam — Appliance Manager</h2>
+    <p>Download and manage container templates and appliance images from Proxmox and TurnKey repositories.</p>
+  </div>
+  <div class="cmd-group">
+    <div class="cmd-group-title">Template Management</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pveam update / available / download / list / remove</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Manage the local template catalogue and download images.</div>
+          <div class="cmd-tags"><span class="tag tag-ct">CT</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Update the available template database
+pveam update
+
+<span class="prompt"># </span>List all available templates
+pveam available
+
+<span class="prompt"># </span>Filter by section
+pveam available <span class="flag">--section</span> system
+pveam available <span class="flag">--section</span> turnkeylinux
+
+<span class="prompt"># </span>Download a template to local storage
+pveam download local debian-12-standard_12.7-1_amd64.tar.zst
+
+<span class="prompt"># </span>Download Ubuntu template
+pveam download local ubuntu-24.04-standard_24.04-2_amd64.tar.zst
+
+<span class="prompt"># </span>List downloaded templates on storage
+pveam list local
+
+<span class="prompt"># </span>Remove a template
+pveam remove local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PVESM SECTION -->
+<div class="section" id="section-pvesm">
+  <div class="page-header">
+    <div class="eyebrow">Storage</div>
+    <h2>pvesm — Storage Manager</h2>
+    <p>Add, remove, configure storage pools, allocate volumes, list content, and scan storage backends.</p>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Storage Pool Management</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pvesm add / set / remove / status</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Add, configure, and remove storage pools.</div>
+          <div class="cmd-tags"><span class="tag tag-storage">storage</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Add NFS storage
+pvesm add nfs nfs-backup \
+  <span class="flag">--server</span> 10.0.0.10 \
+  <span class="flag">--export</span> /mnt/backups \
+  <span class="flag">--content</span> backup,iso,vztmpl
+
+<span class="prompt"># </span>Add directory storage
+pvesm add dir mydir <span class="flag">--path</span> /mnt/data \
+  <span class="flag">--content</span> images,rootdir,backup
+
+<span class="prompt"># </span>Add Ceph RBD storage (external cluster)
+pvesm add rbd ceph-ext \
+  <span class="flag">--monhost</span> "10.1.1.20 10.1.1.21 10.1.1.22" \
+  <span class="flag">--pool</span> rbd \
+  <span class="flag">--username</span> admin \
+  <span class="flag">--content</span> images \
+  <span class="flag">--keyring</span> /root/ceph.keyring
+
+<span class="prompt"># </span>Add Proxmox Backup Server storage
+pvesm add pbs pbs-main \
+  <span class="flag">--server</span> 10.0.0.5 \
+  <span class="flag">--datastore</span> main \
+  <span class="flag">--username</span> archiver@pbs \
+  <span class="flag">--password</span> mypass \
+  <span class="flag">--fingerprint</span> AA:BB:CC:...
+
+<span class="prompt"># </span>Add CIFS/SMB share
+pvesm add cifs smb-backup \
+  <span class="flag">--server</span> 10.0.0.20 \
+  <span class="flag">--share</span> VMBackups \
+  <span class="flag">--username</span> backupuser \
+  <span class="flag">--smbversion</span> 3 \
+  <span class="flag">--content</span> backup
+
+<span class="prompt"># </span>Disable a storage pool
+pvesm set local <span class="flag">--disable</span> 1
+
+<span class="prompt"># </span>Re-enable
+pvesm set local <span class="flag">--disable</span> 0
+
+<span class="prompt"># </span>Restrict to specific nodes
+pvesm set nfs-backup <span class="flag">--nodes</span> pve1,pve2
+
+<span class="prompt"># </span>Remove storage config (data not deleted)
+pvesm remove old-nfs
+
+<span class="prompt"># </span>Show status of all storages
+pvesm status</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Volume Operations</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pvesm alloc / free / list / path / scan</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Allocate, delete, list, and inspect storage volumes.</div>
+          <div class="cmd-tags"><span class="tag tag-storage">storage</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Allocate a 10GB image for VM 100
+pvesm alloc local-lvm <span class="val">100</span> vm-100-disk-extra.raw 10G
+
+<span class="prompt"># </span>Free (delete) a volume
+pvesm free local-lvm:vm-100-disk-extra.raw
+
+<span class="prompt"># </span>List all volumes on a storage
+pvesm list local-lvm
+
+<span class="prompt"># </span>List only backups for VM 100
+pvesm list local-lvm <span class="flag">--vmid</span> 100
+
+<span class="prompt"># </span>List ISO images on local storage
+pvesm list local <span class="flag">--content</span> iso
+
+<span class="prompt"># </span>Get filesystem path for a volume
+pvesm path local:100/vm-100-disk-0.raw
+
+<span class="prompt"># </span>Scan NFS server for exports
+pvesm scan nfs 10.0.0.10
+
+<span class="prompt"># </span>Scan CIFS shares
+pvesm scan cifs 10.0.0.20 <span class="flag">--username</span> user
+
+<span class="prompt"># </span>Scan local LVM groups
+pvesm scan lvm
+
+<span class="prompt"># </span>Scan LVM thin pools
+pvesm scan lvmthin pve
+
+<span class="prompt"># </span>Prune backups per retention policy
+pvesm prune-backups local-lvm \
+  <span class="flag">--keep-last</span> 3 <span class="flag">--keep-weekly</span> 4 <span class="flag">--keep-monthly</span> 12 \
+  <span class="flag">--vmid</span> 100</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PVECM SECTION -->
+<div class="section" id="section-pvecm">
+  <div class="page-header">
+    <div class="eyebrow">Clustering</div>
+    <h2>pvecm — Cluster Manager</h2>
+    <p>Create and manage Proxmox VE clusters. Add/remove nodes, configure quorum, and manage corosync.</p>
+  </div>
+  <div class="cmd-group">
+    <div class="cmd-group-title">Cluster Operations</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pvecm create / add / delnode / status / nodes</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Create a cluster, join nodes, remove nodes, and inspect state.</div>
+          <div class="cmd-tags"><span class="tag tag-cluster">cluster</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Create a new cluster (run on first node)
+pvecm create mycluster
+
+<span class="prompt"># </span>Create with dedicated cluster network
+pvecm create mycluster <span class="flag">--link0</span> 10.10.10.1
+
+<span class="prompt"># </span>Create with redundant links
+pvecm create mycluster \
+  <span class="flag">--link0</span> 10.10.10.1 \
+  <span class="flag">--link1</span> 10.20.20.1
+
+<span class="prompt"># </span>Join existing cluster (run on NEW node)
+pvecm add <span class="val">10.10.10.1</span>
+
+<span class="prompt"># </span>Join using dedicated cluster link
+pvecm add <span class="val">10.10.10.1</span> <span class="flag">--link0</span> 10.10.10.3
+
+<span class="prompt"># </span>Check cluster health
+pvecm status
+
+<span class="prompt"># </span>List all cluster nodes
+pvecm nodes
+
+<span class="prompt"># </span>Remove a node (must be powered off first!)
+pvecm delnode pve3
+
+<span class="prompt"># </span>Force quorum when cluster loses majority
+pvecm expected 1
+
+<span class="prompt"># </span>Update cluster certificates
+pvecm updatecerts
+
+<span class="prompt"># </span>Set up QDevice for 2-node HA
+pvecm qdevice setup 10.10.10.50
+
+<span class="prompt"># </span>Remove QDevice
+pvecm qdevice remove</pre>
+        </div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">⚠</span>
+          <span>Always power off a node <strong>before</strong> running <code>pvecm delnode</code>. Removing an online node breaks the cluster.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PVECEPH SECTION -->
+<div class="section" id="section-pveceph">
+  <div class="page-header">
+    <div class="eyebrow">Distributed Storage</div>
+    <h2>pveceph — Ceph Manager</h2>
+    <p>Deploy and manage hyper-converged Ceph storage clusters directly on Proxmox VE nodes.</p>
+  </div>
+  <div class="cmd-group">
+    <div class="cmd-group-title">Installation & Initial Setup</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pveceph install / init / status</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Install Ceph packages and initialize cluster configuration.</div>
+          <div class="cmd-tags"><span class="tag tag-ceph">ceph</span><span class="tag tag-cluster">cluster</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Install Ceph packages (Squid is current stable)
+pveceph install <span class="flag">--version</span> squid <span class="flag">--repository</span> enterprise
+
+<span class="prompt"># </span>Initialize Ceph on the cluster (run once)
+pveceph init <span class="flag">--network</span> 10.10.10.0/24
+
+<span class="prompt"># </span>Init with separate cluster network
+pveceph init \
+  <span class="flag">--network</span> 192.168.100.0/24 \
+  <span class="flag">--cluster-network</span> 192.168.200.0/24
+
+<span class="prompt"># </span>Check Ceph cluster health
+pveceph status
+
+<span class="prompt"># </span>Start all Ceph services
+pveceph start
+
+<span class="prompt"># </span>Stop a specific service
+pveceph stop <span class="flag">--service</span> osd.0</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Monitors, Managers & OSDs</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pveceph mon / mgr / osd create & destroy</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Add monitors, managers, and object storage daemons.</div>
+          <div class="cmd-tags"><span class="tag tag-ceph">ceph</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Create monitor on current node
+pveceph mon create
+
+<span class="prompt"># </span>Destroy monitor
+pveceph mon destroy pve1
+
+<span class="prompt"># </span>Create manager on current node
+pveceph mgr create
+
+<span class="prompt"># </span>Destroy manager
+pveceph mgr destroy pve2
+
+<span class="prompt"># </span>Create OSD on disk /dev/sdb
+pveceph osd create /dev/sdb
+
+<span class="prompt"># </span>Create OSD with separate DB/WAL device (NVMe)
+pveceph osd create /dev/sdb \
+  <span class="flag">--db_dev</span> /dev/nvme0n1 \
+  <span class="flag">--db_dev_size</span> 50 \
+  <span class="flag">--wal_dev</span> /dev/nvme0n1 \
+  <span class="flag">--wal_dev_size</span> 10
+
+<span class="prompt"># </span>Create encrypted OSD
+pveceph osd create /dev/sdb <span class="flag">--encrypted</span> 1
+
+<span class="prompt"># </span>Wipe disk before creating OSD
+ceph-volume lvm zap /dev/sdb --destroy
+
+<span class="prompt"># </span>Destroy OSD (also removes partition table)
+pveceph osd destroy <span class="val">0</span> <span class="flag">--cleanup</span> 1</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Pools & CephFS</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pveceph pool / fs create & destroy</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Create and manage Ceph pools and CephFS filesystems.</div>
+          <div class="cmd-tags"><span class="tag tag-ceph">ceph</span><span class="tag tag-storage">storage</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Create a pool and add as PVE storage
+pveceph pool create vmpool <span class="flag">--add_storages</span> 1
+
+<span class="prompt"># </span>Create pool with custom settings
+pveceph pool create vmpool \
+  <span class="flag">--size</span> 3 <span class="flag">--min_size</span> 2 \
+  <span class="flag">--pg_num</span> 128 \
+  <span class="flag">--pg_autoscale_mode</span> on
+
+<span class="prompt"># </span>Create erasure coded pool
+pveceph pool create ecpool \
+  <span class="flag">--erasure-coding</span> k=2,m=1
+
+<span class="prompt"># </span>List all pools
+pveceph pool ls
+
+<span class="prompt"># </span>Get pool details
+pveceph pool get vmpool <span class="flag">--verbose</span> 1
+
+<span class="prompt"># </span>Destroy pool
+pveceph pool destroy vmpool <span class="flag">--remove_storages</span> 1
+
+<span class="prompt"># </span>Create MDS (needed for CephFS)
+pveceph mds create
+
+<span class="prompt"># </span>Create CephFS filesystem
+pveceph fs create <span class="flag">--pg_num</span> 128 <span class="flag">--add-storage</span> 1
+
+<span class="prompt"># </span>Destroy CephFS
+pveceph fs destroy cephfs <span class="flag">--remove-pools</span> 1 <span class="flag">--remove-storages</span> 1</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PVESR SECTION -->
+<div class="section" id="section-pvesr">
+  <div class="page-header">
+    <div class="eyebrow">Replication</div>
+    <h2>pvesr — Storage Replication</h2>
+    <p>Configure and manage automatic storage replication jobs between cluster nodes using ZFS snapshots.</p>
+  </div>
+  <div class="cmd-group">
+    <div class="cmd-group-title">Replication Jobs</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pvesr create-local-job / update / delete / status</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Create, modify, and manage replication jobs.</div>
+          <div class="cmd-tags"><span class="tag tag-storage">storage</span><span class="tag tag-cluster">cluster</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Replicate VM 100 to pve2 every 15 min (default)
+pvesr create-local-job <span class="val">100-0</span> pve2
+
+<span class="prompt"># </span>Replicate every 5 minutes with 10 MB/s limit
+pvesr create-local-job <span class="val">100-0</span> pve2 \
+  <span class="flag">--schedule</span> "*/5" \
+  <span class="flag">--rate</span> 10
+
+<span class="prompt"># </span>List all replication jobs
+pvesr list
+
+<span class="prompt"># </span>Show detailed status on this node
+pvesr status
+
+<span class="prompt"># </span>Update schedule to hourly
+pvesr update <span class="val">100-0</span> <span class="flag">--schedule</span> "*/00"
+
+<span class="prompt"># </span>Disable a job
+pvesr disable <span class="val">100-0</span>
+
+<span class="prompt"># </span>Re-enable a job
+pvesr enable <span class="val">100-0</span>
+
+<span class="prompt"># </span>Schedule job to run immediately
+pvesr schedule-now <span class="val">100-0</span>
+
+<span class="prompt"># </span>Delete a replication job
+pvesr delete <span class="val">100-0</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PVEUM SECTION -->
+<div class="section" id="section-pveum">
+  <div class="page-header">
+    <div class="eyebrow">Access Control</div>
+    <h2>pveum — User Manager</h2>
+    <p>Manage users, groups, roles, authentication realms, API tokens, and access control lists.</p>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Users & Groups</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pveum user / group / role</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Create and manage users, groups, and roles.</div>
+          <div class="cmd-tags"><span class="tag tag-user">user</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Create a PVE-realm user
+pveum user add alice@pve <span class="flag">--password</span> securepass \
+  <span class="flag">--firstname</span> Alice <span class="flag">--lastname</span> Smith \
+  <span class="flag">--email</span> alice@example.com
+
+<span class="prompt"># </span>Create user with expiry
+pveum user add bob@pve <span class="flag">--expire</span> 1767225600
+
+<span class="prompt"># </span>Change password
+pveum passwd alice@pve
+
+<span class="prompt"># </span>Disable a user account
+pveum user modify alice@pve <span class="flag">--enable</span> 0
+
+<span class="prompt"># </span>List all users
+pveum user list
+
+<span class="prompt"># </span>Delete user
+pveum user delete bob@pve
+
+<span class="prompt"># </span>Create a group
+pveum group add admins <span class="flag">--comment</span> "System administrators"
+
+<span class="prompt"># </span>Add user to group
+pveum user modify alice@pve <span class="flag">--groups</span> admins
+
+<span class="prompt"># </span>List groups
+pveum group list
+
+<span class="prompt"># </span>Create a custom role
+pveum role add VM_Operator \
+  <span class="flag">--privs</span> "VM.PowerMgmt VM.Console VM.Audit"
+
+<span class="prompt"># </span>List all roles
+pveum role list
+
+<span class="prompt"># </span>Delete a role
+pveum role delete VM_Operator</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Permissions & ACLs</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pveum acl modify / delete / list</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Grant and revoke permissions on objects via ACLs.</div>
+          <div class="cmd-tags"><span class="tag tag-user">user</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Grant admins group Administrator role on root
+pveum acl modify / <span class="flag">--group</span> admins <span class="flag">--roles</span> Administrator
+
+<span class="prompt"># </span>Grant user read-only access to all VMs
+pveum acl modify /vms <span class="flag">--user</span> alice@pve <span class="flag">--roles</span> PVEAuditor
+
+<span class="prompt"># </span>Grant VM power control on specific VM
+pveum acl modify /vms/100 <span class="flag">--user</span> bob@pve <span class="flag">--roles</span> PVEVMUser
+
+<span class="prompt"># </span>Grant storage allocate permission
+pveum acl modify /storage/local-lvm \
+  <span class="flag">--user</span> alice@pve <span class="flag">--roles</span> PVEDatastoreUser
+
+<span class="prompt"># </span>Grant user access to manage their own pool
+pveum acl modify /pool/dev-pool \
+  <span class="flag">--group</span> developers <span class="flag">--roles</span> PVEAdmin
+
+<span class="prompt"># </span>List all ACLs
+pveum acl list
+
+<span class="prompt"># </span>Revoke a permission
+pveum acl delete / <span class="flag">--user</span> bob@pve <span class="flag">--roles</span> PVEAuditor
+
+<span class="prompt"># </span>Show effective permissions for a user
+pveum user permissions alice@pve</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">API Tokens & Realms</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pveum user token / realm add</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Create API tokens and add authentication realms.</div>
+          <div class="cmd-tags"><span class="tag tag-user">user</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Create API token (privilege-separated)
+pveum user token add alice@pve monitoring <span class="flag">--privsep</span> 1
+<span class="comment"># Returns token secret — copy it now, can't be retrieved again!</span>
+
+<span class="prompt"># </span>Grant token limited access
+pveum acl modify /vms \
+  <span class="flag">--token</span> 'alice@pve!monitoring' \
+  <span class="flag">--roles</span> PVEAuditor
+
+<span class="prompt"># </span>List tokens for a user
+pveum user token list alice@pve
+
+<span class="prompt"># </span>Delete a token
+pveum user token delete alice@pve monitoring
+
+<span class="prompt"># </span>Add LDAP realm
+pveum realm add ldap-corp <span class="flag">--type</span> ldap \
+  <span class="flag">--server1</span> ldap.corp.local \
+  <span class="flag">--base_dn</span> "ou=People,dc=corp,dc=local" \
+  <span class="flag">--user_attr</span> uid
+
+<span class="prompt"># </span>Add Active Directory realm
+pveum realm add ad-corp <span class="flag">--type</span> ad \
+  <span class="flag">--server1</span> dc.corp.local \
+  <span class="flag">--domain</span> corp.local
+
+<span class="prompt"># </span>Sync LDAP users
+pveum realm sync ldap-corp \
+  <span class="flag">--scope</span> both \
+  <span class="flag">--enable-new</span> 1
+
+<span class="prompt"># </span>List realms
+pveum realm list</pre>
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ</span>
+          <span>API token secrets are shown only once at creation. Format for HTTP header: <code>Authorization: PVEAPIToken=alice@pve!monitoring=&lt;secret&gt;</code></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PVENODE SECTION -->
+<div class="section" id="section-pvenode">
+  <div class="page-header">
+    <div class="eyebrow">Node Management</div>
+    <h2>pvenode — Node Management</h2>
+    <p>Manage node-level settings, certificates, bulk VM operations, and task history.</p>
+  </div>
+  <div class="cmd-group">
+    <div class="cmd-group-title">Node Operations</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pvenode config / task / startall / stopall / acme</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Configure nodes, manage bulk guest operations, and SSL certificates.</div>
+          <div class="cmd-tags"><span class="tag tag-cluster">cluster</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Set node description
+pvenode config set <span class="flag">--description</span> "Primary hypervisor node"
+
+<span class="prompt"># </span>Set Wake-on-LAN MAC
+pvenode config set <span class="flag">--wakeonlan</span> AA:BB:CC:DD:EE:FF
+
+<span class="prompt"># </span>Set boot delay for first guest start
+pvenode config set <span class="flag">--startall-onboot-delay</span> 30
+
+<span class="prompt"># </span>Start ALL VMs/CTs with onboot=1
+pvenode startall
+
+<span class="prompt"># </span>Force-start specific VMs regardless of onboot setting
+pvenode startall <span class="flag">--vms</span> 100,101,102 <span class="flag">--force</span> 1
+
+<span class="prompt"># </span>Stop all guests (graceful then forced after timeout)
+pvenode stopall
+
+<span class="prompt"># </span>Bulk migrate all VMs to pve2 with local disks
+pvenode migrateall pve2 <span class="flag">--with-local-disks</span> 1
+
+<span class="prompt"># </span>List task history
+pvenode task list
+
+<span class="prompt"># </span>Filter tasks by VMID and errors
+pvenode task list <span class="flag">--vmid</span> 100 <span class="flag">--errors</span> 1
+
+<span class="prompt"># </span>Register Let's Encrypt ACME account
+pvenode acme account register default admin@example.com
+
+<span class="prompt"># </span>Set domain for ACME cert
+pvenode config set <span class="flag">--acme</span> domains=pve1.example.com
+
+<span class="prompt"># </span>Order certificate
+pvenode acme cert order
+
+<span class="prompt"># </span>Renew certificate
+pvenode acme cert renew</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VZDUMP SECTION -->
+<div class="section" id="section-vzdump">
+  <div class="page-header">
+    <div class="eyebrow">Backup & Restore</div>
+    <h2>vzdump — Backup Utility</h2>
+    <p>Create full backups of VMs and containers. Supports snapshot, suspend, and stop modes.</p>
+  </div>
+  <div class="cmd-group">
+    <div class="cmd-group-title">Backup Operations</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">vzdump / qmrestore / pct restore</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Back up and restore VMs and containers.</div>
+          <div class="cmd-tags"><span class="tag tag-vm">VM</span><span class="tag tag-ct">CT</span><span class="tag tag-storage">storage</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Backup single VM to Proxmox Backup Server (snapshot mode)
+vzdump <span class="val">100</span> <span class="flag">--storage</span> pbs-main <span class="flag">--mode</span> snapshot
+
+<span class="prompt"># </span>Backup VM to local storage with zstd compression
+vzdump <span class="val">100</span> <span class="flag">--storage</span> local <span class="flag">--compress</span> zstd
+
+<span class="prompt"># </span>Backup multiple VMs
+vzdump <span class="val">100</span> <span class="val">101</span> <span class="val">102</span> <span class="flag">--storage</span> nfs-backup
+
+<span class="prompt"># </span>Backup ALL guests with retention policy
+vzdump <span class="flag">--all</span> 1 <span class="flag">--storage</span> pbs-main \
+  <span class="flag">--prune-backups</span> keep-last=3,keep-daily=7,keep-weekly=4
+
+<span class="prompt"># </span>Backup with bandwidth limit (100 MB/s) and stop mode
+vzdump <span class="val">100</span> <span class="flag">--mode</span> stop \
+  <span class="flag">--storage</span> local \
+  <span class="flag">--bwlimit</span> <span class="val">102400</span>
+
+<span class="prompt"># </span>Backup specific pool
+vzdump <span class="flag">--pool</span> production <span class="flag">--storage</span> pbs-main
+
+<span class="prompt"># </span>Exclude VMs from --all backup
+vzdump <span class="flag">--all</span> 1 <span class="flag">--storage</span> local \
+  <span class="flag">--exclude</span> 150,151
+
+<span class="prompt"># </span>Stream backup to stdout (for piping)
+vzdump <span class="val">100</span> <span class="flag">--stdout</span> | gzip > /mnt/external/vm100.vma.gz
+
+<span class="prompt"># </span>Restore VM from backup (new VMID)
+qmrestore /var/lib/vz/dump/vzdump-qemu-100.vma <span class="val">200</span> \
+  <span class="flag">--storage</span> local-lvm
+
+<span class="prompt"># </span>Restore with live-restore (VM starts while restoring from PBS)
+qmrestore vzdump-qemu-100.vma <span class="val">200</span> \
+  <span class="flag">--storage</span> local-lvm <span class="flag">--live-restore</span> 1
+
+<span class="prompt"># </span>Restore CT from backup
+pct restore <span class="val">300</span> /var/lib/vz/dump/vzdump-lxc-101.tar.zst \
+  <span class="flag">--storage</span> local-lvm
+
+<span class="prompt"># </span>Clone CT using pipe
+vzdump <span class="val">100</span> <span class="flag">--stdout</span> | pct restore <span class="flag">--rootfs</span> 8 <span class="val">400</span> -</pre>
+        </div>
+        <div class="params-title">Backup Modes</div>
+        <table class="params-table">
+          <tr><th>Mode</th><th>Downtime</th><th>Description</th></tr>
+          <tr><td class="param-name">snapshot</td><td class="param-type">minimal</td><td class="param-desc">Live backup via copy-on-write. Default and recommended. Uses fs-freeze via QEMU GA if available.</td></tr>
+          <tr><td class="param-name">stop</td><td class="param-type">short</td><td class="param-desc">Shuts VM down, backs up, then restarts. Most consistent backup.</td></tr>
+          <tr><td class="param-name">suspend</td><td class="param-type">minimal</td><td class="param-desc">Suspends then uses rsync. Legacy mode, snapshot preferred.</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HA SECTION -->
+<div class="section" id="section-ha">
+  <div class="page-header">
+    <div class="eyebrow">High Availability</div>
+    <h2>ha-manager — HA Resource Manager</h2>
+    <p>Configure high availability for VMs and containers. Automatic failover across cluster nodes.</p>
+  </div>
+  <div class="cmd-group">
+    <div class="cmd-group-title">HA Resources & Groups</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">ha-manager add / set / remove / status</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Manage HA-controlled resources and view cluster HA state.</div>
+          <div class="cmd-tags"><span class="tag tag-cluster">cluster</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Add VM 100 to HA management
+ha-manager add vm:<span class="val">100</span>
+
+<span class="prompt"># </span>Add CT 200 with specific state
+ha-manager add ct:<span class="val">200</span> <span class="flag">--state</span> started
+
+<span class="prompt"># </span>Add VM with relocation limits
+ha-manager add vm:<span class="val">100</span> \
+  <span class="flag">--max_restart</span> 2 \
+  <span class="flag">--max_relocate</span> 1
+
+<span class="prompt"># </span>Show all HA resource states
+ha-manager status
+
+<span class="prompt"># </span>Show current config
+ha-manager config
+
+<span class="prompt"># </span>Request started state (HA will start VM)
+ha-manager set vm:<span class="val">100</span> <span class="flag">--state</span> started
+
+<span class="prompt"># </span>Request stopped state (HA will stop VM but keep in HA)
+ha-manager set vm:<span class="val">100</span> <span class="flag">--state</span> stopped
+
+<span class="prompt"># </span>Temporarily ignore resource (bypass HA)
+ha-manager set vm:<span class="val">100</span> <span class="flag">--state</span> ignored
+
+<span class="prompt"># </span>Online migrate VM via HA
+ha-manager crm-command migrate vm:<span class="val">100</span> pve2
+
+<span class="prompt"># </span>Relocate (stop/start on other node) via HA
+ha-manager crm-command relocate vm:<span class="val">100</span> pve2
+
+<span class="prompt"># </span>Remove VM from HA management (does NOT start/stop VM)
+ha-manager remove vm:<span class="val">100</span>
+
+<span class="prompt"># </span>Create preferred-node HA group
+ha-manager groupadd prefer_pve1 <span class="flag">--nodes</span> "pve1:2,pve2:1,pve3:1"
+
+<span class="prompt"># </span>Create restricted group (only run on listed nodes)
+ha-manager groupadd storage_nodes \
+  <span class="flag">--nodes</span> "pve1,pve2" \
+  <span class="flag">--restricted</span> 1 \
+  <span class="flag">--nofailback</span> 0
+
+<span class="prompt"># </span>Assign resource to HA group
+ha-manager set vm:<span class="val">100</span> <span class="flag">--group</span> prefer_pve1
+
+<span class="prompt"># </span>Enable/disable node maintenance mode
+ha-manager crm-command node-maintenance enable pve1
+ha-manager crm-command node-maintenance disable pve1</pre>
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ</span>
+          <span>HA requires at least 3 nodes for reliable quorum. A QDevice (2-node HA) can be configured with <code>pvecm qdevice setup</code>.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PVESH SECTION -->
+<div class="section" id="section-pvesh">
+  <div class="page-header">
+    <div class="eyebrow">API Shell</div>
+    <h2>pvesh — REST API Shell</h2>
+    <p>Directly invoke Proxmox VE REST API endpoints from the command line. Access any resource available via the web GUI.</p>
+  </div>
+  <div class="cmd-group">
+    <div class="cmd-group-title">API Commands</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">pvesh get / create / set / delete / ls</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Perform GET, POST, PUT, DELETE API requests via shell.</div>
+          <div class="cmd-tags"><span class="tag tag-cluster">API</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>List all cluster nodes
+pvesh get /nodes
+
+<span class="prompt"># </span>Get VM config
+pvesh get /nodes/pve1/qemu/100/config
+
+<span class="prompt"># </span>Get storage status on a node
+pvesh get /nodes/pve1/storage
+
+<span class="prompt"># </span>List available child API endpoints
+pvesh ls /nodes/pve1
+
+<span class="prompt"># </span>Get cluster options
+pvesh get /cluster/options
+
+<span class="prompt"># </span>Set console type to noVNC
+pvesh set /cluster/options <span class="flag">--console</span> html5
+
+<span class="prompt"># </span>Create a VM (equivalent to qm create)
+pvesh create /nodes/pve1/qemu \
+  <span class="flag">--vmid</span> 105 <span class="flag">--memory</span> 2048 <span class="flag">--cores</span> 2
+
+<span class="prompt"># </span>Start VM via API
+pvesh create /nodes/pve1/qemu/100/status/start
+
+<span class="prompt"># </span>Get task list
+pvesh get /nodes/pve1/tasks
+
+<span class="prompt"># </span>View API help for a path
+pvesh usage /nodes/{node}/qemu <span class="flag">--verbose</span> 1
+
+<span class="prompt"># </span>Output as JSON
+pvesh get /cluster/resources <span class="flag">--output-format</span> json
+
+<span class="prompt"># </span>Output as YAML
+pvesh get /nodes/pve1/status <span class="flag">--output-format</span> yaml</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ZFS SECTION -->
+<div class="section" id="section-zfs">
+  <div class="page-header">
+    <div class="eyebrow">File Systems</div>
+    <h2>ZFS Administration</h2>
+    <p>Proxmox VE ships with native ZFS support. Key zpool and zfs commands for managing storage pools and datasets.</p>
+  </div>
+  <div class="cmd-group">
+    <div class="cmd-group-title">Pool Management</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">zpool create / status / replace / upgrade</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">Create ZFS pools with various RAID levels.</div>
+          <div class="cmd-tags"><span class="tag tag-storage">storage</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Create RAID-0 (stripe)
+zpool create -f -o ashift=12 tank /dev/sdb /dev/sdc
+
+<span class="prompt"># </span>Create RAID-1 (mirror)
+zpool create -f -o ashift=12 tank mirror /dev/sdb /dev/sdc
+
+<span class="prompt"># </span>Create RAID-10 (4 drives)
+zpool create -f -o ashift=12 tank \
+  mirror /dev/sdb /dev/sdc \
+  mirror /dev/sdd /dev/sde
+
+<span class="prompt"># </span>Create RAIDZ-1 (like RAID-5, 1 parity)
+zpool create -f -o ashift=12 tank raidz1 /dev/sdb /dev/sdc /dev/sdd
+
+<span class="prompt"># </span>Create RAIDZ-2 (2 parity drives)
+zpool create -f -o ashift=12 tank raidz2 /dev/sdb /dev/sdc /dev/sdd /dev/sde
+
+<span class="prompt"># </span>Add L2ARC cache device
+zpool add tank cache /dev/nvme0n1p1
+
+<span class="prompt"># </span>Add ZIL log device (SSD recommended)
+zpool add tank log /dev/nvme0n1p2
+
+<span class="prompt"># </span>Enable compression
+zfs set compression=lz4 tank
+
+<span class="prompt"># </span>Check pool health
+zpool status
+
+<span class="prompt"># </span>Detailed health with device errors
+zpool status -v
+
+<span class="prompt"># </span>List pools
+zpool list
+
+<span class="prompt"># </span>Replace failed disk
+zpool replace tank /dev/sdb /dev/sdg
+
+<span class="prompt"># </span>Scrub pool for errors
+zpool scrub tank
+
+<span class="prompt"># </span>List datasets
+zfs list
+
+<span class="prompt"># </span>Create dataset
+zfs create tank/vmdata
+
+<span class="prompt"># </span>Set ARC memory limit (8 GiB)
+echo "options zfs zfs_arc_max=8589934592" > /etc/modprobe.d/zfs.conf
+update-initramfs -u -k all
+
+<span class="prompt"># </span>View I/O stats for pool devices
+zpool iostat -v tank 5</pre>
+        </div>
+        <div class="alert alert-danger">
+          <span class="alert-icon">✕</span>
+          <span>Never use ZFS on top of a hardware RAID controller. ZFS must access disks directly. Use HBA adapters or controllers in IT/passthrough mode.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmd-group">
+    <div class="cmd-group-title">Snapshots & Encryption</div>
+    <div class="cmd-card">
+      <div class="cmd-card-header" onclick="toggleCmd(this.parentElement)">
+        <code class="cmd-code">zfs snapshot / rollback / clone / encryption</code>
+        <div class="cmd-info">
+          <div class="cmd-desc">ZFS dataset snapshots, clones, and native encryption.</div>
+          <div class="cmd-tags"><span class="tag tag-storage">storage</span></div>
+        </div>
+        <button class="cmd-expand-btn">▾</button>
+      </div>
+      <div class="cmd-body">
+        <div class="code-block">
+          <div class="code-block-header"><span>usage</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+          <pre><span class="prompt"># </span>Take a recursive snapshot
+zfs snapshot -r tank/vmdata@before-patch
+
+<span class="prompt"># </span>List all snapshots
+zfs list -t snapshot
+
+<span class="prompt"># </span>Rollback dataset to snapshot
+zfs rollback tank/vmdata@before-patch
+
+<span class="prompt"># </span>Clone a snapshot into a new dataset
+zfs clone tank/vmdata@before-patch tank/vmdata-test
+
+<span class="prompt"># </span>Destroy a snapshot
+zfs destroy tank/vmdata@before-patch
+
+<span class="prompt"># </span>Create encrypted dataset
+zfs create -o encryption=on \
+  -o keyformat=passphrase \
+  tank/encrypted
+
+<span class="prompt"># </span>Mount encrypted dataset (prompts for passphrase)
+zfs mount -l tank/encrypted
+
+<span class="prompt"># </span>Use keyfile instead of passphrase
+dd if=/dev/urandom of=/root/zfs.key bs=32 count=1
+zfs change-key -o keyformat=raw \
+  -o keylocation=file:///root/zfs.key \
+  tank/encrypted
+
+<span class="prompt"># </span>Set special_small_blocks for metadata device
+zfs set special_small_blocks=4K tank</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH RESULTS -->
+<div id="search-results">
+  <div class="page-header">
+    <div class="eyebrow">Search</div>
+    <h2 id="search-heading">Results</h2>
+  </div>
+  <div id="search-results-content"></div>
+</div>
+
+</main>
+</div>
+
+<script>
+const sections = ['home','qm','pct','pveam','pvesm','pvecm','pveceph','pvesr','pveum','pvenode','vzdump','ha','pvesh','zfs'];
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('section-' + id);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const link = document.querySelector(`[data-section="${id}"]`);
+  if (link) link.classList.add('active');
+  document.getElementById('search-results').classList.remove('visible');
+  document.getElementById('search-input').value = '';
+}
+
+function toggleCmd(card) {
+  card.classList.toggle('expanded');
+}
+
+function copyCode(btn) {
+  const block = btn.closest('.code-block');
+  const pre = block.querySelector('pre');
+  const text = pre.innerText.replace(/^[#$] /gm, '').replace(/^# /gm, '');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+const searchInput = document.getElementById('search-input');
+const commands = [];
+
+document.querySelectorAll('.cmd-card').forEach(card => {
+  const codeEl = card.querySelector('.cmd-code');
+  const descEl = card.querySelector('.cmd-desc');
+  const section = card.closest('.section');
+  if (codeEl && descEl && section) {
+    commands.push({
+      code: codeEl.textContent,
+      desc: descEl.textContent,
+      sectionId: section.id.replace('section-',''),
+      card
+    });
+  }
+});
+
+searchInput.addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  if (!q) {
+    document.getElementById('search-results').classList.remove('visible');
+    const lastSection = document.querySelector('.nav-link.active')?.dataset.section || 'home';
+    showSection(lastSection);
+    return;
+  }
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const resultsDiv = document.getElementById('search-results');
+  const contentDiv = document.getElementById('search-results-content');
+  const headingEl = document.getElementById('search-heading');
+  resultsDiv.classList.add('visible');
+  const matches = commands.filter(c => c.code.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q));
+  headingEl.textContent = `${matches.length} result${matches.length !== 1 ? 's' : ''} for "${q}"`;
+  contentDiv.innerHTML = '';
+  if (matches.length === 0) {
+    contentDiv.innerHTML = '<div class="no-results">No commands match your search.</div>';
+    return;
+  }
+  matches.forEach(m => {
+    const clone = m.card.cloneNode(true);
+    clone.classList.remove('expanded');
+    clone.querySelector('.cmd-card-header').onclick = function() { toggleCmd(clone); };
+    clone.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.onclick = function() { copyCode(btn); };
+    });
+    const label = document.createElement('div');
+    label.style.cssText = 'font-family:JetBrains Mono,monospace;font-size:11px;color:var(--muted);margin-bottom:6px;';
+    label.textContent = '→ ' + m.sectionId.toUpperCase();
+    const wrap = document.createElement('div');
+    wrap.style.marginBottom = '8px';
+    wrap.appendChild(label);
+    wrap.appendChild(clone);
+    contentDiv.appendChild(wrap);
+  });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== searchInput) {
+    e.preventDefault();
+    searchInput.focus();
+  }
+  if (e.key === 'Escape') {
+    searchInput.value = '';
+    searchInput.dispatchEvent(new Event('input'));
+  }
+});
+</script>
+</body>
+</html>

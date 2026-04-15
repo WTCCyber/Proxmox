@@ -1,0 +1,26 @@
+PBS=192.168.100.114
+DATASTORE=backups
+USER='root@pam'
+PASS='NDGlabpass123!'
+FPR=$(echo | openssl s_client -connect ${PBS}:8007 -servername ${PBS} 2>/dev/null | openssl x509 -noout -fingerprint -sha256 | cut -d'=' -f2)
+
+for NODE in 192.168.100.111 192.168.100.112 192.168.100.113; do
+  ssh -o StrictHostKeyChecking=no root@$NODE "pvesm remove pbs-backup >/dev/null 2>&1 || true; pvesm add pbs pbs-backup --server ${PBS} --datastore ${DATASTORE} --username ${USER} --password ${PASS} --fingerprint ${FPR} --content backup"
+done
+
+ssh root@192.168.100.112 "pvesm status | grep pbs-backup || true"
+
+ssh root@192.168.100.112 "pvesh create /cluster/backup --enabled 1 --storage pbs-backup --mode stop --compress zstd --vmid 106 --node \$(hostname -s) --starttime 21:00"
+ssh root@192.168.100.112 "pvesh create /cluster/backup --enabled 1 --storage pbs-backup --mode snapshot --compress zstd --vmid 101 --node \$(hostname -s) --starttime 00:00 --dow mon,tue,wed,thu,fri"
+
+ssh root@192.168.100.112 "vzdump 106 --mode stop --compress zstd --storage pbs-backup"
+ssh root@192.168.100.112 "vzdump 101 --mode snapshot --compress zstd --storage pbs-backup"
+
+ssh root@192.168.100.112 "pvesm list pbs-backup | egrep 'vm/106|ct/101'"
+
+ssh root@192.168.100.112 "qm stop 106 || true; qm destroy 106 --purge --destroy-unreferenced-disks 1 --skiplock 1"
+ssh root@192.168.100.112 "pct stop 101 || true; pct destroy 101 --purge 1 --force 1"
+
+ssh root@192.168.100.112 "VMVOL=\$(pvesm list pbs-backup | awk '/vm\\/106\\//{print \$1}' | tail -n1); qmrestore \"\$VMVOL\" 106 --storage NFS-VMs --unique 0 --force 1; qm start 106"
+
+ssh root@192.168.100.113 "CTVOL=\$(pvesm list pbs-backup | awk '/ct\\/101\\//{print \$1}' | tail -n1); pct restore 104 \"\$CTVOL\" --storage NFS-VMs --force 1; pct start 104"

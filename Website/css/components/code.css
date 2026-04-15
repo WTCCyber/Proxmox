@@ -1,0 +1,13 @@
+.code-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+pre {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  padding: 14px 16px;
+  overflow-x: auto;
+}

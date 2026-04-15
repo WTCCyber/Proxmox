@@ -1,0 +1,52 @@
+html {font-family: Helvetica, Arial, sans-serif;
+  background-color: Azure}
+
+body {padding: 8px}
+
+div.section {
+  margin-top: 40px;}
+
+h1 {color: #000000;}
+
+h2 {color: #000000;}
+
+p, 
+li {font-size: 18px;
+  max-width: 55em;}
+
+pre {white-space: pre-wrap;
+  width: 60em;}
+
+pre.console {
+  background-color: black;
+  max-width: 50em;
+  color: white;}
+  
+  
+a {text-decoration: none;}
+
+a:visited {color: blue}
+
+table {
+  border: 1px solid;
+  padding: 2px;
+  width:100%;}
+
+th {
+  height: 2em;
+  border-bottom: 1px solid black;}
+
+td {
+  height: 1.4em; 
+  border-bottom: 1px solid #ddd;
+  padding: 2px;}
+
+td:first-child {width:11em;}
+td:nth-child(2) {overflow-x:auto; white-space:nowrap;}
+tr:nth-child(even) {background-color: white; white-space:nowrap}
+
+dl dt {
+  margin-top: 5px;}
+dl dd {
+  padding: 1px;
+  font-size: 14px;}

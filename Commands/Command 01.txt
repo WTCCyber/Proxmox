@@ -1,0 +1,182 @@
+#!/bin/bash
+
+# Run this script from your Ubuntu client to configure Proxmox servers remotely via SSH.
+# Assumes SSH key-based authentication is set up for root@<server_ip>
+
+# Variables
+GATEWAY=10.10.9.1
+OTHER=10.10.9.25
+
+SERVER1_OLD=10.10.9.11
+SERVER2_OLD=10.10.9.12
+SERVER3_OLD=10.10.9.13
+BACKUP_OLD=10.10.9.14
+
+SERVER1_NEW=10.10.9.27
+SERVER2_NEW=10.10.9.29
+SERVER3_NEW=10.10.9.31
+BACKUP_NEW=10.10.9.33
+
+OLD_SERVERS=("$SERVER1_OLD" "$SERVER2_OLD" "$SERVER3_OLD" "$BACKUP_OLD")
+NEW_SERVERS=("$SERVER1_NEW" "$SERVER2_NEW" "$SERVER3_NEW" "$BACKUP_NEW")
+CLUSTER=("$SERVER1_NEW" "$SERVER2_NEW" "$SERVER3_NEW")
+HOSTNAMES=(
+"nsr4p2n2a"
+"nsr4p2n2b"
+"nsr4p2n2c"
+"nsr4p2n2d"
+)
+
+HOSTNAMES_FQD=(
+"nsr4p2n2a.class.local"
+"nsr4p2n2b.class.local"
+"nsr4p2n2c.class.local"
+"nsr4p2n2d.class.local"    
+)
+
+# Function to change IP addresses
+change_ip_addresses() {
+    for i in "${!OLD_SERVERS[@]}"; do
+        old=${OLD_SERVERS[$i]}
+        new=${NEW_SERVERS[$i]}
+        ssh root@$old << EOF
+CUR=$old
+NEW=$new/24
+IFACE=\$(ip -o -4 addr show | awk -v ip="\$CUR" '\$4 ~ "^"ip"/" {print \$2; exit}')
+ip addr add \$NEW dev \$IFACE
+ip addr del \${CUR}/24 dev \$IFACE
+sed -i "s/address \${CUR}\/24/address \${NEW}/" /etc/network/interfaces
+sed -i "s/address \${CUR}\b/address \${NEW%/*}/" /etc/network/interfaces
+ifreload -a
+EOF
+    done
+}
+
+# Function to set DNS on Server1/2/3
+set_dns() {
+    for server in ${CLUSTER[@]}; do
+        ssh root@$server << EOF
+cp -a /etc/resolv.conf /etc/resolv.conf.bak.\$(date +%s)
+printf "nameserver $GATEWAY\nnameserver 8.8.8.8\n" >/etc/resolv.conf
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
+echo "Finished DNS Setup for $server"
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
+EOF
+    done
+}
+
+# Function to configure NTP on Server1/2/3
+configure_ntp() {
+    for server in ${CLUSTER[@]}; do
+        ssh root@$server << EOF
+systemctl enable --now chrony
+chronyc tracking
+chronyc sources
+timedatectl set-timezone America/Chicago
+timedatectl status
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
+echo "Finished NTP and Timezone Setup for $server"
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
+EOF
+    done
+}
+
+# Function to perform connectivity checks on each server
+check_connectivity() {
+    for server in "${CLUSTER[@]}"; do
+        ssh root@$server << EOF
+ping -c 2 $GATEWAY
+ping -c 2 $OTHER
+ping -c 2 $SERVER1_NEW
+ping -c 2 $SERVER2_NEW
+ping -c 2 $SERVER3_NEW
+getent hosts google.com
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
+echo "Finished Connectivity Check for $server"
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
+EOF
+    done
+}
+
+# Function to update repositories on Server1/2/3
+update_repositories() {
+    for server in ${CLUSTER[@]}; do
+        ssh root@$server << EOF
+sed -i 's/^deb/#deb/' /etc/apt/sources.list.d/pve-enterprise.list
+[ -f /etc/apt/sources.list.d/ceph.list ] && sed -i 's/^deb/#deb/' /etc/apt/sources.list.d/ceph.list
+cat >/etc/apt/sources.list <<'EOF2'
+deb http://deb.debian.org/debian bookworm main contrib non-free-firmware
+deb http://deb.debian.org/debian bookworm-updates main contrib non-free-firmware
+deb http://security.debian.org/debian-security bookworm-security main contrib non-free-firmware
+EOF2
+echo "deb http://download.proxmox.com/debian/pve bookworm pve-no-subscription" >/etc/apt/sources.list.d/pve-no-subscription.list
+echo "deb http://download.proxmox.com/debian/ceph-quincy bookworm no-subscription" >/etc/apt/sources.list.d/ceph.list
+apt update
+apt list --upgradable
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
+echo "Repositories Updated for $server"
+echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
+EOF
+    done
+}
+
+# Function to update hosts file on each server
+update_hosts() {
+    for i in "${!CLUSTER[@]}"; do
+        server=${CLUSTER[$i]}
+        ssh root@$server << EOF
+mv /etc/hosts /etc/hosts.bak.\$(date +%s)
+EOF
+   	ssh root@$server "echo 127.0.0.1 localhost.localdomain localhost >> /etc/hosts"
+   	for j in "${!NEW_SERVERS[@]}"; do
+            other_ip=${NEW_SERVERS[$j]}
+            other_fqd=${HOSTNAMES_FQD[$j]}
+            other_name=${HOSTNAMES[$j]}
+            ssh root@$server "echo '$other_ip $other_fqd $other_name' >> /etc/hosts"
+            
+        done
+    done
+}
+
+# Main menu
+
+echo "Select a function to run:"
+select option in "Change IP Addresses" "Set DNS" "Update Hosts" "Configure NTP" "Check Connectivity" "Update Repositories" "Run All" "Exit"; do
+    case $option in
+        "Change IP Addresses")
+            change_ip_addresses
+            ;;
+        "Set DNS")
+            set_dns
+            ;;
+        "Update Hosts")
+            update_hosts
+            ;;
+        "Configure NTP")
+            configure_ntp
+            ;;
+        "Check Connectivity")
+            check_connectivity
+            ;;
+        "Update Repositories")
+            update_repositories
+            ;;
+        "Run All"|"Run All EXCEPT ip changes")
+            set_dns
+            update_hosts
+            configure_ntp
+            check_connectivity
+            update_repositories
+            ;;
+        "Exit")
+            echo "Exiting..."
+            break
+            ;;
+        *)
+            echo "Invalid option. Please select a valid number."
+            ;;
+    esac
+    echo "Press Enter to continue..."
+    read
+    echo "Select a function to run:"
+done

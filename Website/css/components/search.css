@@ -1,0 +1,12 @@
+#search-results {
+  display: none;
+}
+
+#search-results.visible {
+  display: block;
+}
+
+.no-results {
+  color: var(--muted);
+  text-align: center;
+}

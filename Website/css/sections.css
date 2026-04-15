@@ -1,0 +1,18 @@
+.section {
+  margin-bottom: 3rem;
+  display: none;
+}
+
+.section.active {
+  display: block;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.section-desc {
+  font-size: 14px;
+  color: var(--muted);
+}

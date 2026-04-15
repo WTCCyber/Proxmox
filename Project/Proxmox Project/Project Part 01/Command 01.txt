@@ -1,0 +1,71 @@
+# Server1 (run on Server1)
+CUR=192.168.100.11
+NEW=192.168.100.111/24
+IFACE=$(ip -o -4 addr show | awk -v ip="$CUR" '$4 ~ "^"ip"/" {print $2; exit}')
+ip addr add $NEW dev $IFACE
+ip addr del ${CUR}/24 dev $IFACE
+sed -i "s/address ${CUR}\/24/address ${NEW}/" /etc/network/interfaces
+sed -i "s/address ${CUR}\b/address ${NEW%/*}/" /etc/network/interfaces
+ifreload -a
+
+# Server2 (run on Server2)
+CUR=192.168.100.12
+NEW=192.168.100.112/24
+IFACE=$(ip -o -4 addr show | awk -v ip="$CUR" '$4 ~ "^"ip"/" {print $2; exit}')
+ip addr add $NEW dev $IFACE
+ip addr del ${CUR}/24 dev $IFACE
+sed -i "s/address ${CUR}\/24/address ${NEW}/" /etc/network/interfaces
+sed -i "s/address ${CUR}\b/address ${NEW%/*}/" /etc/network/interfaces
+ifreload -a
+
+# Server3 (run on Server3)
+CUR=192.168.100.13
+NEW=192.168.100.113/24
+IFACE=$(ip -o -4 addr show | awk -v ip="$CUR" '$4 ~ "^"ip"/" {print $2; exit}')
+ip addr add $NEW dev $IFACE
+ip addr del ${CUR}/24 dev $IFACE
+sed -i "s/address ${CUR}\/24/address ${NEW}/" /etc/network/interfaces
+sed -i "s/address ${CUR}\b/address ${NEW%/*}/" /etc/network/interfaces
+ifreload -a
+
+# Backup Server (run on Backup server)
+CUR=192.168.100.14
+NEW=192.168.100.114/24
+IFACE=$(ip -o -4 addr show | awk -v ip="$CUR" '$4 ~ "^"ip"/" {print $2; exit}')
+ip addr add $NEW dev $IFACE
+ip addr del ${CUR}/24 dev $IFACE
+sed -i "s/address ${CUR}\/24/address ${NEW}/" /etc/network/interfaces
+sed -i "s/address ${CUR}\b/address ${NEW%/*}/" /etc/network/interfaces
+ifreload -a
+
+# DNS (run on Server1/2/3)
+cp -a /etc/resolv.conf /etc/resolv.conf.bak.$(date +%s)
+printf "nameserver 192.168.100.2\nnameserver 8.8.5.5\n" >/etc/resolv.conf
+
+# NTP / Time (run on Server1/2/3)
+systemctl enable --now chrony
+chronyc tracking
+chronyc sources
+timedatectl set-timezone America/Chicago
+timedatectl status
+
+# Repositories (run on Server1/2/3)
+sed -i 's/^deb/#deb/' /etc/apt/sources.list.d/pve-enterprise.list
+[ -f /etc/apt/sources.list.d/ceph.list ] && sed -i 's/^deb/#deb/' /etc/apt/sources.list.d/ceph.list
+cat >/etc/apt/sources.list <<'EOF'
+deb http://deb.debian.org/debian bookworm main contrib non-free-firmware
+deb http://deb.debian.org/debian bookworm-updates main contrib non-free-firmware
+deb http://security.debian.org/debian-security bookworm-security main contrib non-free-firmware
+EOF
+echo "deb http://download.proxmox.com/debian/pve bookworm pve-no-subscription" >/etc/apt/sources.list.d/pve-no-subscription.list
+echo "deb http://download.proxmox.com/debian/ceph-quincy bookworm no-subscription" >/etc/apt/sources.list.d/ceph.list
+apt update
+apt list --upgradable
+
+# Connectivity checks (run on each server)
+ping -c 2 192.168.100.2
+ping -c 2 192.168.100.25
+ping -c 2 192.168.100.111
+ping -c 2 192.168.100.112
+ping -c 2 192.168.100.113
+getent hosts google.com

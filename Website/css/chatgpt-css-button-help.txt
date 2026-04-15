@@ -1,0 +1,52 @@
+You want the card to open AND close on click.
+
+Add this JavaScript:
+<script>
+document.querySelectorAll('.cmd-card-header').forEach(header => {
+  header.addEventListener('click', () => {
+    const card = header.parentElement;
+    card.classList.toggle('expanded');
+  });
+});
+</script>
+🔁 What this does
+Click once → adds .expanded
+Click again → removes .expanded
+CSS handles the show/hide
+🔒 Optional: only one card open at a time
+
+If you want it to behave like an accordion:
+
+<script>
+document.querySelectorAll('.cmd-card-header').forEach(header => {
+  header.addEventListener('click', () => {
+    const card = header.parentElement;
+
+    document.querySelectorAll('.cmd-card').forEach(c => {
+      if (c !== card) c.classList.remove('expanded');
+    });
+
+    card.classList.toggle('expanded');
+  });
+});
+</script>
+🎯 Optional: close button inside the card
+
+If you want a dedicated close button:
+
+HTML inside .cmd-card-header
+<button class="cmd-expand-btn">▼</button>
+JS tweak:
+document.querySelectorAll('.cmd-expand-btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation(); // prevents double trigger
+    btn.closest('.cmd-card').classList.toggle('expanded');
+  });
+});
+🧠 Why this was happening
+
+Your CSS already has:
+
+.cmd-card.expanded .cmd-body { display: block; }
+
+But nothing removes .expanded — so it never collapses.

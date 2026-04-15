@@ -1,0 +1,78 @@
+#!/bin/bash
+# Section F: Configure Monitors/Managers
+# This script provides guidance for Ceph Monitor and Manager configuration
+#
+# Configuration occurs through the ProxMox Web UI
+
+echo "======================================"
+echo "Section F: Configure Monitors/Managers"
+echo "======================================"
+echo ""
+
+# ========== CONFIGURATION SECTION ==========
+NODE_A_IP="10.10.9.27"
+NODE_B_IP="10.10.9.29"
+NODE_C_IP="10.10.9.31"
+# ==========================================
+
+echo "IMPORTANT: Perform these steps on Node A Web UI"
+echo "=============================================="
+echo ""
+
+echo "Step 1: Create Monitors on Node B and Node C"
+echo "-------------------------------------------"
+echo ""
+echo "1. Open ProxMox Web UI: https://$NODE_A_IP:8006"
+echo "2. Navigate to: Datacenter --> Node B --> Ceph --> Monitor"
+echo "3. Click 'Create' button"
+echo "   - Select 'Node B' from the list"
+echo "   - Click 'Create' to confirm"
+echo "4. Wait for Node B Monitor to reach 'running' status"
+echo ""
+echo "5. Repeat for Node C:"
+echo "   Navigate to: Datacenter --> Node C --> Ceph --> Monitor"
+echo "   - Click 'Create'"
+echo "   - Select 'Node C'"
+echo "   - Click 'Create' to confirm"
+echo "6. Wait for Node C Monitor to reach 'running' status"
+echo ""
+
+echo ""
+echo "Step 2: Create Managers on Node B and Node C"
+echo "-------------------------------------------"
+echo ""
+echo "1. In the same ProxMox Web UI: https://$NODE_A_IP:8006"
+echo "2. Navigate to: Datacenter --> Node B --> Ceph --> Manager"
+echo "3. Click 'Create' button"
+echo "   - Select 'Node B' from the list"
+echo "   - Click 'Create' to confirm"
+echo "4. Wait for Node B Manager to reach 'standby' status"
+echo "   (One manager will be 'active', others 'standby' - this is normal)"
+echo ""
+echo "5. Repeat for Node C:"
+echo "   Navigate to: Datacenter --> Node C --> Ceph --> Manager"
+echo "   - Click 'Create'"
+echo "   - Select 'Node C'"
+echo "   - Click 'Create' to confirm"
+echo "6. Wait for Node C Manager to reach 'standby' status"
+echo ""
+
+echo ""
+echo "Step 3: Verify Configuration"
+echo "----------------------------"
+echo ""
+echo "SSH to any node and run:"
+echo "  ssh root@$NODE_A_IP"
+echo "  ceph -s"
+echo ""
+echo "Expected output:"
+echo "  - Shows 3 monitors (mon) - all in 'quorum'"
+echo "  - Shows 2+ managers (mgr) - one 'active', others 'standby'"
+echo ""
+
+echo ""
+echo "======================================"
+echo "Monitors/Managers Configuration Complete"
+echo "======================================"
+echo ""
+echo "Next: Run G_Create_OSDs.sh"
