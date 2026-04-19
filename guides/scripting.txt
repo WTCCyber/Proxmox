@@ -1,0 +1,20 @@
+Scripting
+======================
+
+
+
+**stop script from continueing when broken**
+ -e > exit on error
+ -u > error on undefined variables
+ -o pipefail > catch failures inside pipes
+`
+set -euo pipefail
+`
+
+**Preventing variable expansion with EOF**
+<<EOF = variables expand locally
+<<'EOF' variables DO NOT expand 
+
+**"!" in an array variable**
+$CLUSTER[@] → all elements in the array
+${!CLUSTER[@]} → all indexes (positions) in the array

@@ -1,0 +1,98 @@
+Ubunu/Proxmox Networking commands
+===================================
+
+Programs
+----------------------------------------
+
+resolvectl - resolver control
+nmcli - networkmanager cli
+hostnamectl - Control the system hostname
+ip - show / manipulate routing, network devices, interfaces and tunnels
+tr - translate or delete characters
+`
+tr -d '\r'< main.sh > project1.sh
+`
+
+
+
+Commands
+-----------------------------------------
+
+`
+resolvectl status
+`
+	**See DNS**
+
+
+
+=-=-=-=-=-=-=-=-=-=-=-=-==-=-===
+Setup SSH
+===============================
+
+
+1. Generate Key on Client
+-----------------------------
+`
+ssh-keygen -t ed25519 -C "books@somewhere.com"
+`
+
+2. Copy Key to Server
+-----------------------------
+`
+ssh-copy-id root@192.100.11
+`
+
+*If ssh-copy-id isn’t available*
+`
+cat ~/.ssh/id_ed25519.pub | ssh root@192.168.1.10 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+`
+
+Script
+-------------------------
+`
+#!/bin/bash
+
+server1="192.168.1.10"
+server2="192.168.1.11"
+
+CLUSTER=("$server1" "$server2")
+
+for server in "${CLUSTER[@]}"; do
+    ssh root@"$server" "hostname"
+done
+`
+
+Supplemental
+----------------------
+
+`
+systemctl status sshd
+`
+`
+ls ~/.ssh/authorized_kes
+`
+
+*permissions*
+`
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/authorized_keys
+`
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
